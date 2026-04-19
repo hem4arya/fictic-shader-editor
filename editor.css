@@ -1,0 +1,715 @@
+/* ─── Design Tokens ─── */
+:root {
+  --bg-darkest: #0a0a0f;
+  --bg-dark: #12121a;
+  --bg-medium: #1a1a26;
+  --bg-light: #22222e;
+  --bg-lighter: #2a2a3a;
+  --border: #333348;
+  --border-hover: #4a4a68;
+  --text-primary: #e8e8f0;
+  --text-secondary: #9898b8;
+  --text-muted: #686888;
+  --accent-primary: #7c5cfc;
+  --accent-secondary: #5c8cfc;
+  --accent-glow: rgba(124, 92, 252, 0.25);
+  --success: #4cda8a;
+  --error: #fc5c7c;
+  --warning: #fcbc4c;
+  --font-mono: "JetBrains Mono", "Consolas", "Monaco", monospace;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --header-h: 56px;
+  --tabbar-h: 60px;
+  --statusbar-h: 32px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg-darkest);
+  color: var(--text-primary);
+  height: 100%;
+  /* dvh = dynamic viewport height (accounts for browser chrome on mobile) */
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── Header ─── */
+.header {
+  background: var(--bg-dark);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  height: var(--header-h);
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.header::-webkit-scrollbar { display: none; }
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.header-brand h1 {
+  font-size: 16px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  white-space: nowrap;
+}
+
+.version-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  background: var(--bg-medium);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--accent-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mode-toggle {
+  display: flex;
+  background: var(--bg-medium);
+  border-radius: var(--radius);
+  padding: 3px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.mode-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  min-height: 30px;
+}
+
+.mode-btn.active {
+  background: var(--accent-primary);
+  color: white;
+  box-shadow: 0 2px 8px var(--accent-glow);
+}
+.mode-btn:not(.active):hover {
+  color: var(--text-primary);
+  background: var(--bg-lighter);
+}
+
+.header-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.file-input { display: none; }
+
+/* ─── Shared Button ─── */
+.btn {
+  padding: 0 14px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-light);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
+}
+.btn:hover { border-color: var(--border-hover); background: var(--bg-lighter); }
+.btn:active { opacity: 0.8; transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: white;
+}
+.btn-primary:hover { background: #6a4ce8; box-shadow: 0 2px 12px var(--accent-glow); }
+
+/* ─── Main Layout ─── */
+.main-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0; /* critical for flex children to shrink */
+}
+
+/* ─── Editor Panel ─── */
+.editor-panel {
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  min-height: 0;
+}
+
+/* ─── Panel Tab Bar (editor/preview label row) ─── */
+.panel-tab-bar {
+  background: var(--bg-dark);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.panel-tab {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.panel-tab .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+
+/* ─── Code Textarea ─── */
+.editor-container {
+  flex: 1;
+  position: relative;
+  background: var(--bg-darkest);
+  overflow: hidden;
+  min-height: 0;
+}
+
+#codeEditor {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-darkest);
+  color: var(--text-primary);
+  border: none;
+  resize: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 16px;
+  outline: none;
+  tab-size: 2;
+  -webkit-text-size-adjust: 100%; /* prevent iOS auto font inflation */
+}
+#codeEditor::selection { background: rgba(124, 92, 252, 0.3); }
+
+.uniforms-bar {
+  background: var(--bg-dark);
+  padding: 6px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.uniforms-bar code {
+  background: var(--bg-medium);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--accent-secondary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* ─── Preview Panel ─── */
+.preview-panel {
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.canvas-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-darkest);
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  touch-action: none; /* prevent scroll while interacting with canvas */
+}
+
+.canvas-wrapper.drag-over::after {
+  content: "Drop image here";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(124, 92, 252, 0.15);
+  border: 2px dashed var(--accent-primary);
+  border-radius: var(--radius);
+  margin: 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  z-index: 10;
+  pointer-events: none;
+}
+
+#glCanvas {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 2px;
+  display: block;
+}
+
+/* ─── Controls Bar ─── */
+.controls-bar {
+  background: var(--bg-dark);
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.time-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-medium);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.icon-btn:hover { border-color: var(--border-hover); background: var(--bg-lighter); }
+.icon-btn:active { opacity: 0.8; transform: scale(0.95); }
+.icon-btn.active { border-color: var(--accent-primary); color: var(--accent-primary); }
+
+.stat {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  background: var(--bg-medium);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+/* ─── Transition Progress Slider ─── */
+.transition-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 120px;
+}
+.transition-controls label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.progress-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-lighter);
+  outline: none;
+  cursor: pointer;
+}
+.progress-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  cursor: pointer;
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+
+.progress-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-secondary);
+  min-width: 40px;
+  text-align: right;
+}
+
+/* ─── Status Bar ─── */
+.status-bar {
+  background: var(--bg-dark);
+  padding: 0 16px;
+  border-top: 1px solid var(--border);
+  height: var(--statusbar-h);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.status-message {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.status-dot.success { background: var(--success); }
+.status-dot.error   { background: var(--error); }
+
+.status-text {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Texture Bar ─── */
+.texture-bar {
+  background: var(--bg-dark);
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.texture-bar-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.texture-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-medium);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 8px 4px 4px;
+  transition: var(--transition);
+}
+.texture-chip img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.texture-chip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.texture-chip-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-primary);
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.texture-chip-slot {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--accent-secondary);
+}
+.texture-chip-remove {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 0 4px;
+  line-height: 1;
+  transition: var(--transition);
+  min-width: 24px;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.texture-chip-remove:hover { color: var(--error); }
+.no-textures {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ─── Mobile Bottom Tab Bar ─── */
+.mobile-tab-bar {
+  display: none; /* hidden on desktop */
+}
+
+/* ─── Error Toast (mobile only, shows on compile error) ─── */
+.error-toast {
+  display: none;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-darkest); }
+::-webkit-scrollbar-thumb { background: var(--bg-lighter); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+
+
+/* ══════════════════════════════════════
+   MOBILE — ≤768px
+   Two-tab layout: Code / Preview
+   Tab bar pinned at the bottom
+   ══════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  html, body {
+    overflow: hidden;
+  }
+
+  /* ── Header: wraps to TWO rows so all controls are visible ── */
+  .header {
+    height: auto;           /* not fixed — grows with content   */
+    flex-wrap: wrap;        /* two rows instead of one scroll   */
+    padding: 8px 12px;
+    gap: 0;
+    row-gap: 6px;
+    overflow: visible;      /* no hidden overflow cutting buttons */
+  }
+
+  /* Row 1: brand + mode toggle (fills full width) */
+  .header-brand {
+    flex: 1 1 100%;         /* force full-width row              */
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .header-brand h1 { font-size: 14px; }
+
+  /* The mode toggle natural sits at end of row 1 */
+  .mode-btn { font-size: 11px; padding: 5px 10px; min-height: 32px; }
+
+  /* Row 2: action buttons (fills full width) */
+  .header-controls {
+    flex: 1 1 100%;         /* force full-width row              */
+    margin-left: 0;         /* override desktop margin-left:auto */
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn { height: 36px; padding: 0 12px; font-size: 12px; }
+  .btn-debug { display: none; }
+
+  /* ── Main container: MUST have position:relative
+     so the absolute panels are contained inside it ── */
+  .main-container {
+    flex: 1;                /* fill remaining dvh space          */
+    flex-direction: column;
+    position: relative;     /* critical — panels use inset:0     */
+    min-height: 0;
+    /* NO explicit height:calc() — flexbox handles it            */
+  }
+
+  /* ── Both panels: layered on top of each other,
+     toggled with .mobile-hidden ── */
+  .editor-panel,
+  .preview-panel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-right: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  /* Inactive panel: invisible + untappable */
+  .editor-panel.mobile-hidden,
+  .preview-panel.mobile-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-10px);
+    visibility: hidden;     /* also removes from accessibility tree */
+  }
+  .preview-panel.mobile-hidden {
+    transform: translateX(10px);
+  }
+
+  /* ── Code editor textarea ── */
+  .editor-container { flex: 1; min-height: 0; overflow: hidden; }
+  #codeEditor {
+    font-size: 12px;
+    padding: 12px;
+    height: 100%;
+    line-height: 1.6;
+  }
+
+  /* ── Uniforms bar: skip on mobile (saves vertical space) ── */
+  .uniforms-bar { display: none; }
+
+  /* ── Canvas: fill its wrapper ── */
+  .canvas-wrapper { flex: 1; }
+  /* canvas: keep desktop max-width/max-height rules; DON'T force 100%/100% here
+     because that ignores the canvas pixel dimensions and stretches the image. */
+
+  /* ── Playback controls bar ── */
+  .controls-bar { padding: 6px 12px; gap: 8px; flex-wrap: wrap; }
+  .stat { font-size: 10px; padding: 3px 6px; }
+  .icon-btn { width: 40px; height: 40px; font-size: 18px; }
+  .transition-controls { flex-basis: 100%; margin-top: 0; }
+
+  /* ── Texture bar ── */
+  .texture-bar { padding: 6px 12px; }
+  .no-textures { font-size: 10px; }
+
+  /* ── Status bar: show compile errors prominently ── */
+  .status-bar {
+    padding: 0 12px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .status-bar.has-error {
+    background: rgba(252, 92, 124, 0.12);
+    border-top-color: rgba(252, 92, 124, 0.5);
+  }
+  .status-bar.has-error .status-text {
+    color: var(--error);
+  }
+  .status-bar.has-error .status-dot {
+    animation: pulse-error 1s infinite;
+  }
+
+  /* ── Error toast: expands above status bar on compile error ── */
+  .error-toast {
+    display: block;
+    max-height: 0;
+    overflow: hidden;
+    background: rgba(252, 92, 124, 0.1);
+    border-top: 1px solid rgba(252, 92, 124, 0.3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--error);
+    padding: 0 12px;
+    transition: max-height 0.25s ease, padding 0.25s ease;
+    white-space: pre-wrap;
+    word-break: break-word;
+    flex-shrink: 0;
+  }
+  .error-toast.visible {
+    max-height: 80px;
+    padding: 6px 12px;
+    overflow-y: auto;
+  }
+
+  /* ── Mobile bottom tab bar ── */
+  .mobile-tab-bar {
+    display: flex;
+    height: var(--tabbar-h);
+    background: var(--bg-dark);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    /* safe area for phones with home bar */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .mobile-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    border-top: 2px solid transparent;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .mobile-tab .tab-icon { font-size: 22px; line-height: 1; }
+  .mobile-tab.active {
+    color: var(--accent-primary);
+    border-top-color: var(--accent-primary);
+    background: rgba(124, 92, 252, 0.07);
+  }
+}
+
+/* ── Pulsing dot for errors ── */
+@keyframes pulse-error {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ── Very small phones (< 390px) ── */
+@media (max-width: 390px) {
+  .header-brand h1  { font-size: 12px; }
+  .mode-btn         { font-size: 10px; padding: 4px 7px; }
+  .btn              { height: 33px; padding: 0 9px; font-size: 11px; }
+}
+
