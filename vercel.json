@@ -1,6 +1,4 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -10,8 +8,8 @@
       ]
     }
   ],
-  "routes": [
-    { "src": "/", "dest": "/wgsl-editor.html" },
-    { "src": "/glsl", "dest": "/glsl-editor.html" }
+  "rewrites": [
+    { "source": "/glsl", "destination": "/glsl-editor.html" },
+    { "source": "/wgsl", "destination": "/wgsl-editor.html" }
   ]
 }

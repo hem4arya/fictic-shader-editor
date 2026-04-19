@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#12121a" />
+    <title>WGSL Shader Preview</title>
+    <!-- inline SVG favicon — no 404 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%9A%A1</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="editor.css" />
+  </head>
+  <body>
+    <!-- ─── Header ─── -->
+    <div class="header">
+      <div class="header-brand">
+        <h1>⚡ Shader Preview</h1>
+        <span class="version-badge">WebGPU · WGSL</span>
+        <a
+          href="glsl-editor.html"
+          class="version-badge"
+          style="text-decoration:none;color:var(--text-secondary);cursor:pointer;background:var(--bg-lighter);"
+          title="Switch to GLSL Editor"
+          >Switch to GLSL ⮂</a
+        >
+        <div class="mode-toggle" style="margin-left:4px">
+          <button class="mode-btn active" data-mode="effect" onclick="setMode('effect')">Effect</button>
+          <button class="mode-btn" data-mode="transition" onclick="setMode('transition')">Transition</button>
+        </div>
+      </div>
+      <div class="header-controls">
+        <!-- ONE unified file input — accept attr is set dynamically in JS -->
+        <input type="file" id="fileInput" class="file-input" />
+        <button type="button" class="btn" id="btnLoadShader" onclick="openPicker('shader')">📄 Load</button>
+        <button type="button" class="btn" id="btnAddImage" onclick="openPicker('image')">🖼 Image</button>
+        <button type="button" class="btn btn-primary" onclick="compileAndRun()">▶ Compile</button>
+        <button type="button" class="btn btn-debug" onclick="showPreprocessed()" title="Log to console">🔍</button>
+      </div>
+    </div>
+
+    <!-- ─── Main ─── -->
+    <div class="main-container">
+      <!-- Editor -->
+      <div class="editor-panel" id="editorPanel">
+        <div class="panel-tab-bar">
+          <div class="panel-tab"><span class="dot"></span> Fragment Shader</div>
+          <span style="font-size:11px;color:var(--text-muted)">Ctrl+Enter to compile</span>
+        </div>
+        <div class="editor-container">
+          <textarea id="codeEditor" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+        </div>
+        <div class="uniforms-bar" id="uniformsBar"></div>
+      </div>
+
+      <!-- Preview -->
+      <div class="preview-panel" id="previewPanel">
+        <div class="panel-tab-bar">
+          <div class="panel-tab"><span class="dot"></span> Live Preview</div>
+        </div>
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="glCanvas" width="800" height="600"></canvas>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-bar">
+          <div class="time-controls">
+            <button type="button" class="icon-btn active" id="playPauseBtn" onclick="togglePlayPause()" title="Play/Pause">⏸</button>
+            <button type="button" class="icon-btn" onclick="resetTime()" title="Reset">⏹</button>
+          </div>
+          <span class="stat" id="timeInfo">0.00s</span>
+          <span class="stat" id="fpsCounter">0 fps</span>
+          <div class="transition-controls" id="transitionControls">
+            <label>Progress</label>
+            <input type="range" class="progress-slider" id="progressSlider"
+              min="0" max="1" step="0.001" value="0" oninput="onProgressChange(this.value)" />
+            <span class="progress-value" id="progressValue">0.0%</span>
+          </div>
+        </div>
+
+        <!-- Texture Bar -->
+        <div class="texture-bar" id="textureBar">
+          <span class="texture-bar-label">Textures</span>
+          <span class="no-textures" id="noTexturesMsg">No images — tap "Image" or drag &amp; drop</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar">
+      <div class="status-message">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-text" id="statusText">Ready</span>
+      </div>
+      <span style="font-size:11px;color:var(--text-muted)" id="resInfo">800×600</span>
+    </div>
+
+    <!-- Error Toast (mobile: expands above status bar on errors) -->
+    <div class="error-toast" id="errorToast"></div>
+
+    <!-- ─── Mobile Tab Bar ─── -->
+    <div class="mobile-tab-bar" id="mobileTabBar">
+      <button class="mobile-tab active" id="tabCode" onclick="switchMobileTab('code')">
+        <span class="tab-icon">📝</span>
+        Code
+      </button>
+      <button class="mobile-tab" id="tabPreview" onclick="switchMobileTab('preview')">
+        <span class="tab-icon">▶</span>
+        Preview
+      </button>
+    </div>
+
+    <!-- Load order: shader assembly → file I/O → main GPU core -->
+    <script src="wgsl-shader.js"></script>
+    <script src="wgsl-io.js"></script>
+    <script src="wgsl-editor.js"></script>
+  </body>
+</html>
